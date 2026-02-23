@@ -1,0 +1,85 @@
+import os
+
+archivo = "inventario.txt"
+
+def cargar():
+    productos = {}
+    try:
+        if not os.path.exists(archivo):
+            open(archivo, "w").close()
+
+        with open(archivo, "r") as f:
+            for linea in f:
+                nombre, cantidad, precio = linea.strip().split(",")
+                productos[nombre] = [int(cantidad), float(precio)]
+
+    except Exception as e:
+        print("Error al cargar archivo:", e)
+
+    return productos
+
+
+def guardar(productos):
+    try:
+        with open(archivo, "w") as f:
+            for nombre, datos in productos.items():
+                f.write(f"{nombre},{datos[0]},{datos[1]}\n")
+    except Exception as e:
+        print("Error al guardar archivo:", e)
+
+
+def menu():
+    productos = cargar()
+
+    while True:
+        print("\n1. Agregar")
+        print("2. Actualizar")
+        print("3. Eliminar")
+        print("4. Mostrar")
+        print("5. Salir")
+
+        op = input("Opción: ")
+
+        if op == "1":
+            n = input("Nombre: ")
+            c = int(input("Cantidad: "))
+            p = float(input("Precio: "))
+            productos[n] = [c, p]
+            guardar(productos)
+            print("Producto guardado.")
+
+        elif op == "2":
+            n = input("Nombre: ")
+            if n in productos:
+                c = int(input("Nueva cantidad: "))
+                p = float(input("Nuevo precio: "))
+                productos[n] = [c, p]
+                guardar(productos)
+                print("Producto actualizado.")
+            else:
+                print("No existe.")
+
+        elif op == "3":
+            n = input("Nombre: ")
+            if n in productos:
+                del productos[n]
+                guardar(productos)
+                print("Producto eliminado.")
+            else:
+                print("No existe.")
+
+        elif op == "4":
+            if productos:
+                for n, d in productos.items():
+                    print(f"{n} - Cantidad: {d[0]} - Precio: ${d[1]}")
+            else:
+                print("Inventario vacío.")
+
+        elif op == "5":
+            break
+
+        else:
+            print("Opción inválida.")
+
+
+menu()
